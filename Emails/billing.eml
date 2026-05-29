@@ -1,0 +1,15 @@
+From: billing.user@example.com
+To: support@company.com
+Subject: Incorrect Invoice Amount
+Date: Fri, 29 May 2026 11:15:00 +0000
+Message-ID: <billing-001@test.com>
+Content-Type: text/plain; charset="utf-8"
+
+Hi Team,
+
+I was charged twice for this month's subscription.
+
+Please review the invoice and issue a refund if applicable.
+
+Thanks,
+Sarah

@@ -1,75 +1,115 @@
-from services.parser_service import (
-    EmailParserService
-)
+from pathlib import Path
 
-from services.classifier_service import (
-    ClassifierService
-)
-
-from services.draft_service import (
-    DraftService
-)
+from models.workflow import WorkflowState
+from services.classifier_service import ClassifierService
+from services.context_service import ContextService
+from services.draft_service import DraftService
+from services.parser_service import EmailParserService
+from services.scheduler_service import SchedulerService
+from services.validation_service import ValidationService
 
 
-def run_workflow():
+SUPPORTED_EXTENSIONS = {".eml", ".txt"}
 
-    print("\n========== EMAIL AGENT ==========\n")
 
-    # STEP 1 — Parse Email
-    print("STEP 1 — Parsing email...\n")
+def run_workflow(file_path: str) -> WorkflowState:
+    path = Path(file_path)
+    extension = path.suffix.lower()
 
-    email = EmailParserService.parse_eml(
-        "sample.eml"
+    if extension == ".eml":
+        email = EmailParserService.parse_eml(str(path))
+
+    elif extension == ".txt":
+        with open(path, "r", encoding="utf-8") as fp:
+            content = fp.read()
+
+        email = EmailParserService.parse_txt(content)
+
+    else:
+        raise ValueError(f"Unsupported extension: {extension}")
+
+    workflow = WorkflowState(
+        email=email,
+        current_stage="parsed"
     )
 
-    print("EMAIL PARSED SUCCESSFULLY\n")
+    classification = ClassifierService.classify(email.body)
+    workflow.classification = classification
+    workflow.current_stage = "classified"
 
-    print("EMAIL OBJECT:\n")
+    draft = DraftService.generate_reply(email.body, classification)
+    workflow.draft = draft
+    workflow.current_stage = "draft_generated"
 
-    print(
-        email.model_dump_json(
-            indent=4
-        )
-    )
+    return workflow
 
-    # STEP 2 — AI Classification
-    print("\nSTEP 2 — Running AI classifier...\n")
 
-    classification = (
-        ClassifierService.classify(
-            email.body
-        )
-    )
+def process_folder(folder_path: str):
+    folder = Path(folder_path)
 
-    print("CLASSIFICATION COMPLETE\n")
+    if not folder.exists():
+        print(f"Folder does not exist: {folder}")
+        return
 
-    print(
-        classification.model_dump_json(
-            indent=4
-        )
-    )
+    if not folder.is_dir():
+        print(f"Not a directory: {folder}")
+        return
 
-    # STEP 3 — Draft Generation
-    print("\nSTEP 3 — Generating AI draft reply...\n")
+    processed = []
+    failed = []
+    unsupported = []
 
-    draft = DraftService.generate_reply(
+    for file in folder.iterdir():
+        if not file.is_file():
+            continue
 
-        email.body,
+        extension = file.suffix.lower()
 
-        classification
-    )
+        if extension not in SUPPORTED_EXTENSIONS:
+            unsupported.append(file.name)
+            print(f"[SKIPPED] Unsupported file: {file.name}")
+            continue
 
-    print("DRAFT GENERATED\n")
+        try:
+            print(f"**********[PROCESSING] {file.name}**********")
 
-    print(
-        draft.model_dump_json(
-            indent=4
-        )
-    )
+            result = run_workflow(str(file))
 
-    print("\n========== WORKFLOW COMPLETE ==========\n")
+            processed.append(result)
+
+            print("\n========== EMAIL ==========")
+            print(f"Sender    : {result.email.sender}")
+            print(f"Subject   : {result.email.subject}")
+            print(f"Thread ID : {result.email.thread_id}")
+
+            print("\n========== CLASSIFICATION ==========")
+            print(f"Intent     : {result.classification.intent}")
+            print(f"Category   : {result.classification.category}")
+            print(f"Sentiment  : {result.classification.sentiment}")
+            print(f"Urgency    : {result.classification.urgency}")
+            print(f"Priority   : {result.classification.priority_label}")
+            print(f"Escalation : {result.classification.escalation_required}")
+
+            print("\n========== DRAFT ==========")
+            print(result.draft.generated_reply)
+
+            print(f"[SUCCESS] {file.name}")
+            
+        except Exception as ex:
+            failed.append(file.name)
+
+            print(f"[FAILED] {file.name}")
+            print(f"Reason: {str(ex)}")
+
+    print("\n========== SUMMARY ==========")
+    print(f"Processed   : {len(processed)}")
+    print(f"Failed      : {len(failed)}")
+    print(f"Unsupported : {len(unsupported)}")
+
 
 
 if __name__ == "__main__":
+    results = process_folder( r"D:\Learning\AI\email_agent\Emails")
 
-    run_workflow()
+    if results:
+        print(results[0].model_dump_json(indent=4))
