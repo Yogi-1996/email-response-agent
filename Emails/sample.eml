@@ -1,0 +1,19 @@
+From: customer@acme.com
+To: support@company.com
+Subject: URGENT Production Server Failure
+Date: Fri, 29 May 2026 10:00:00 +0000
+Message-ID: <12345@test.com>
+Content-Type: text/plain; charset="utf-8"
+
+Hello Support Team,
+
+Our production server is completely down.
+
+Customers are unable to access the application.
+
+This is impacting business operations heavily.
+
+Please help immediately.
+
+Thanks,
+John
