@@ -224,5 +224,5 @@ __marimo__/
 #chroma db
 chroma_db/
 
+#agent log
 agent.log
-
