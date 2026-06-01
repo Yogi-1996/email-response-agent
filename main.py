@@ -7,6 +7,7 @@ from services.classifier_service import ClassifierService
 from services.context_service import ContextService
 from services.draft_service import DraftService
 from services.parser_service import EmailParserService
+from services.scheduler_service import SchedulerService
 
 
 SUPPORTED_EXTENSIONS = {".eml", ".txt"}
@@ -15,8 +16,8 @@ context_service = ContextService()
 # ---------------------------------------------------------------------------
 # Logging setup
 # ---------------------------------------------------------------------------
-# Root logger: INFO to both file and console
-# Third-party noise (httpcore, httpx, groq, instructor) silenced to WARNING
+# Root logger at DEBUG so our agent logger captures everything.
+# Third-party noise (httpcore, httpx, groq, instructor) silenced to WARNING.
 # ---------------------------------------------------------------------------
 
 logging.basicConfig(
@@ -28,7 +29,6 @@ logging.basicConfig(
     ],
 )
 
-# Suppress verbose third-party transport/SDK logs
 for noisy_logger in ("httpcore", "httpx", "groq", "instructor", "openai"):
     logging.getLogger(noisy_logger).setLevel(logging.WARNING)
 
@@ -137,8 +137,28 @@ def run_workflow(file_path: str) -> WorkflowState:
     logger.info(f"LLM latency       : {elapsed_ms:.0f} ms")
     logger.debug(f"Draft reply: {draft.generated_reply}")
 
-    # ── STEP 5: PERSIST ──────────────────────────────────────────────────────
-    logger.info(_separator("STEP 5: PERSIST"))
+    # ── STEP 5: SCHEDULE ─────────────────────────────────────────────────────
+    logger.info(_separator("STEP 5: SCHEDULE"))
+
+    schedule = SchedulerService.schedule(
+        priority=classification.priority_label,
+        confidence_score=draft.confidence_score,
+        spam_probability=classification.spam_probability,
+        escalation_required=classification.escalation_required,
+    )
+    workflow.schedule = schedule
+    workflow.current_stage = "scheduled"
+
+    logger.info(f"Priority (normalized) : {schedule.priority}")
+    logger.info(f"Queue status          : {schedule.queue_status}")
+    logger.info(f"Scheduled at          : {schedule.scheduled_at.strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    logger.info(f"Send time             : {schedule.send_time.strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    logger.info(f"Requires approval     : {schedule.requires_human_approval}")
+    if schedule.reviewer_notes:
+        logger.warning(f"Reviewer notes        : {schedule.reviewer_notes}")
+
+    # ── STEP 6: PERSIST ──────────────────────────────────────────────────────
+    logger.info(_separator("STEP 6: PERSIST"))
     t0 = time.perf_counter()
 
     try:
@@ -211,8 +231,7 @@ def process_folder(folder_path: str):
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    results = process_folder(r"D:\Learning\AI\email_agent\EmailS")
-    #results = process_folder(r"D:\Learning\AI\email_agent\FollowupEmails")
+    results = process_folder(r"D:\Learning\AI\email_agent\FollowupEmails")
 
     if results:
         print(results[0].model_dump_json(indent=4))
