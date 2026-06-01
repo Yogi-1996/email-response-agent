@@ -1,0 +1,26 @@
+From: customer@acme.com
+To: support@company.com
+Subject: Re: Issue with API not working as expected
+Date: Fri, 29 May 2026 11:15:00 +0000
+Message-ID: <mail-002@test.com>
+In-Reply-To: <mail-001@test.com>
+Content-Type: text/plain; charset="utf-8"
+
+Hi Team,
+
+Thanks for your response.
+
+Here are more details:
+
+We are getting 500 Internal Server Error when calling the /create-payment endpoint.
+
+This happens only in production, not in sandbox.
+
+We are passing correct authentication headers.
+
+This is blocking our checkout flow in live environment.
+
+Please look into this urgently.
+
+Thanks,
+Rahul

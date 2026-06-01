@@ -1,17 +1,21 @@
-From: customer@retailcorp.com
+From: customer@acme.com
 To: support@company.com
-Subject: API Rate Limits Affecting Checkout
-Date: Fri, 29 May 2026 18:00:00 +0000
-Message-ID: <api-001@test.com>
+Subject: Issue with API not working as expected
+Date: Fri, 29 May 2026 09:30:00 +0000
+Message-ID: <mail-001@test.com>
 Content-Type: text/plain; charset="utf-8"
 
-Hi Team,
+Hello Support Team,
 
-Our checkout flow is failing intermittently because of API rate limiting.
+We are trying to integrate your payment API into our system.
 
-This is impacting customer purchases during traffic spikes.
+We are seeing some unexpected behavior during testing.
 
-Please advise on possible solutions.
+The response is not what we expected, but we are not sure if the issue is from our side or yours.
 
-Regards,
-Kevin
+Can you please help us understand what might be going wrong?
+
+We will share more details once you respond.
+
+Thanks,
+Rahul

@@ -1,8 +1,8 @@
 from models.classification import ClassificationObject
-from services.llm.client import client
-from services.llm.schemas import ClassificationSchema
-from services.llm.prompts import CLASSIFIER_PROMPT 
-from services.llm.exceptions import LLMServiceError
+from llm.client import client
+from llm.schemas import ClassificationSchema
+from llm.prompts import CLASSIFIER_PROMPT 
+from llm.exceptions import LLMServiceError
 
 
 class ClassifierService:
