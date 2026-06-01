@@ -67,8 +67,8 @@ email_agent/
 ### 1. Clone and create virtual environment
 
 ```bash
-git clone <your-repo>
-cd email_agent
+git clone https://github.com/Yogi-1996/email-response-agent.git
+cd email-response-agent
 python -m venv venv
 
 # Windows
@@ -238,9 +238,3 @@ All runs are logged to `agent.log` in the project root.
 - Third-party transport logs (`httpcore`, `httpx`, `groq`) are suppressed to `WARNING`
 
 ---
-
-## Known Limitations
-
-- `customer_name` and `tier` are always `unknown` — name extraction from email signatures is not yet implemented
-- No actual email sending — scheduling is simulated (dispatch time recorded, no SMTP)
-- ChromaDB deduplication is not enforced — reprocessing the same file will add duplicate entries to the vector store
